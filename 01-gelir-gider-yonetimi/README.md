@@ -1,15 +1,14 @@
 # Gelir-Gider Yönetimi
 
-Fiş, fatura ve banka hareketlerini okuyup harcamalarını kategorize eden uygulama.
+Beş örnek harcama metnini kategorilere ayırıp toplamları gösteren Python uygulaması.
 
 ---
 
 ## Ne Yapıyor?
 
-Bu proje bir harcama metnini (veya görselini) alıp:
-1. İçindeki bilgileri çıkarıyor (tutar, tarih, mağaza)
-2. Otomatik kategorize ediyor (market, ulaşım, eğlence, vb.)
-3. Yapılandırılmış JSON formatında döndürüyor
+`python main.py --demo` ile örneklerin tarih, mağaza ve tutar bilgilerini görüp kategori toplamlarını kontrol edebilirsin. Etiketler önceden belirlendi. Bu komut Python 3.10 ve üzeriyle internetsiz çalışır. Örneklerin toplamı 613,49 TL.
+
+`python main.py` ise aynı metinleri Claude'a gönderir. Bu seçenek için [kurulumu](../KURULUM.md) tamamla. API kullanımı ücretli olabilir. Bu sürüm yalnızca metin alır. Fiş görseli yüklemek istersen aşağıdaki görsel okuma rehberine bak.
 
 ---
 
@@ -29,8 +28,8 @@ Bu proje bir harcama metnini (veya görselini) alıp:
 # Proje klasörüne git
 cd 01-gelir-gider-yonetimi
 
-# Çalıştır
-python main.py
+# Önce örnek verilerle dene
+python main.py --demo
 ```
 
 ---
