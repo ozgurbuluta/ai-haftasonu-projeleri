@@ -4,13 +4,9 @@ Gelir-Gider Yönetimi
 Harcama metinlerini okuyup kategorize eden uygulama.
 """
 
+import argparse
 import json
-import anthropic
-from dotenv import load_dotenv
-
-load_dotenv()
-
-client = anthropic.Anthropic()
+from functools import lru_cache
 
 # Örnek harcama verileri (gerçek uygulamada bunlar fiş/fatura olacak)
 ORNEK_HARCAMALAR = [
@@ -45,10 +41,38 @@ Kategoriler (sadece bunlardan birini seç):
 Sadece JSON döndür, başka bir şey yazma."""
 
 
+@lru_cache(maxsize=1)
+def api_istemcisi():
+    import anthropic
+    from dotenv import load_dotenv
+
+    load_dotenv()
+    return anthropic.Anthropic()
+
+
+def ornek_sonuclar() -> list[dict]:
+    """Yalnızca yukarıdaki beş örneğin önceden etiketlenmiş sonuçları."""
+    from datetime import datetime
+
+    kategoriler = ["market", "ulasim", "eglence", "saglik", "restoran"]
+    sonuclar = []
+    for satir, kategori in zip(ORNEK_HARCAMALAR, kategoriler, strict=True):
+        magaza, bedel, tarih, aciklama = satir.split(" - ", 3)
+        sonuclar.append({
+            "tutar": float(bedel.removesuffix(" TL")),
+            "para_birimi": "TRY",
+            "tarih": datetime.strptime(tarih, "%d.%m.%Y").date().isoformat(),
+            "magaza": magaza,
+            "kategori": kategori,
+            "aciklama": aciklama,
+        })
+    return sonuclar
+
+
 def harcama_analiz_et(harcama_metni: str) -> dict:
     """Tek bir harcamayı analiz et ve yapılandırılmış veri döndür."""
 
-    response = client.messages.create(
+    response = api_istemcisi().messages.create(
         model="claude-sonnet-4-20250514",
         max_tokens=256,
         messages=[
@@ -91,14 +115,21 @@ def kategori_ozeti(harcamalar: list[dict]) -> dict:
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Harcama örneklerini kategorilere ayır.")
+    parser.add_argument("--demo", action="store_true",
+                        help="API çağrısı yapmadan hazır örneklerle özeti göster.")
+    args = parser.parse_args()
     print("=" * 50)
     print("Gelir-Gider Yönetimi")
     print("=" * 50)
     print()
 
-    # Tüm harcamaları analiz et
-    print("Harcamalar analiz ediliyor...\n")
-    sonuclar = tum_harcamalari_analiz_et(ORNEK_HARCAMALAR)
+    if args.demo:
+        print("Çevrimdışı örnek. Kategoriler önceden belirlendi. API kullanılmadı.")
+        sonuclar = ornek_sonuclar()
+    else:
+        print("Harcamalar analiz ediliyor...\n")
+        sonuclar = tum_harcamalari_analiz_et(ORNEK_HARCAMALAR)
 
     # Detaylı sonuçları göster
     print("\n" + "=" * 50)
